@@ -1,0 +1,12 @@
+services:
+  web:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.prebuilt
+      args:
+        NGINX_IMAGE: ${NGINX_IMAGE:-nginx:1.27-alpine}
+    container_name: travel-knowledge-graph
+    ports:
+      - "18084:80"
+    env_file: ../.env
+    restart: unless-stopped

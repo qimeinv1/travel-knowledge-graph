@@ -1,0 +1,22 @@
+{
+  "name": "travel-knowledge-graph",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "verify": "node scripts/verify-migration.mjs"
+  },
+  "dependencies": {
+    "echarts": "5.5.0"
+  },
+  "devDependencies": {
+    "vite": "6.4.6"
+  },
+  "packageManager": "pnpm@11.25.0"
+}

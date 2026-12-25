@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>全国旅游知识图谱可视化系统</title>
+<!-- ECharts 由工程依赖本地打包 -->
+
+<script src="https://webapi.amap.com/maps?v=2.0&key=57ab3190602c5849caa0336100141cb9&plugin=AMap.Marker"></script>
+
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <div class="brand" id="brandHome">
+      <div class="logo">图</div>
+      <div><b>全国旅游知识图谱</b><small>可视化系统 · 课程演示版</small></div>
+    </div>
+    <nav class="nav-links" id="navLinks">
+      <button data-view="home" class="active">🔍 探索首页</button>
+      <button data-view="graph">🕸️ 旅游知识图谱</button>
+      <button data-view="gallery">🖼️ 景点画廊</button>
+      <button data-view="plan">🧭 行程规划</button>
+      <button data-view="assistant">💬 旅行助手</button>
+    </nav>
+    <div class="user">演示账号</div>
+  </div>
+</header>
+
+<!-- ============ 首页 ============ -->
+<section class="view" id="view-home">
+  <div class="hero">
+    <div class="hero-main" style="background-image:linear-gradient(150deg,rgba(26,62,52,.78) 0%,rgba(26,62,52,.55) 55%,rgba(15,38,32,.65) 100%),url('./src/assets/images/1cf5a2bf60cbca4c4f32.jpg');background-size:cover;background-position:center 62%">
+      <span class="badge">全国旅游知识图谱</span>
+      <h2>把万里山河<br>装进一张<em>知识图谱</em></h2>
+      <p>由景区资料、主题分类与季节关联关系构成的全国旅行网络。说明出行天数、人数与预算，即可自动生成行程方案。</p>
+      <div class="search-row">
+        <input id="homeSearch" placeholder="例如：周末去四川玩两天，想看古镇和夜景，预算 500">
+        <button class="btn" id="homeGen">生成行程</button>
+      </div>
+      <div class="tags" id="heroTags">
+        <span data-q="两天行程，古镇为主">两天古镇 + 夜景</span>
+        <span data-q="免费景点推荐">一日免费游</span>
+        <span data-q="自然山水 三天行程">亲子自驾三天</span>
+        <span data-q="红色旅游 研学">红色研学</span>
+      </div>
+    </div>
+    <div class="hero-visual" style="position:relative;background-image:linear-gradient(160deg,rgba(20,52,44,.42),rgba(20,52,44,.30)),url('./src/assets/images/9b3f9998eab8862b5646.jpg');background-size:cover;background-position:center;border-radius:28px;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow);min-height:320px">
+      <div style="position:absolute;top:14%;left:10%;background:rgba(16,42,36,.55);border:1px solid rgba(255,255,255,.28);border-radius:14px;padding:10px 14px;color:#fff;font-size:13px;backdrop-filter:blur(6px)">31 省 · <span id="heroCount">40</span> 家精选景区</div>
+      <div style="position:absolute;bottom:16%;right:10%;background:rgba(16,42,36,.55);border:1px solid rgba(255,255,255,.28);border-radius:14px;padding:10px 14px;color:#fff;font-size:13px;backdrop-filter:blur(6px)">西湖 · 淡妆浓抹总相宜</div>
+      <div style="font-size:54px;color:#fff;letter-spacing:8px;writing-mode:vertical-rl;text-shadow:0 2px 14px rgba(10,30,25,.65)">山河图谱</div>
+    </div>
+  </div>
+
+  <div class="theme-row" id="themeRow"></div>
+
+  <div class="stats">
+    <div class="stat"><b id="stSpot">0</b><p>收录知名景区</p></div>
+    <div class="stat"><b id="stRel">0</b><p>图谱关联关系</p></div>
+    <div class="stat"><b id="stFree">0</b><p>免费开放景区</p></div>
+    <div class="stat"><b>31</b><p>覆盖省级行政区</p></div>
+  </div>
+
+  <div class="section-title">
+    <div>
+      <h3>四季山河 · 当季去哪儿</h3>
+      <p>按最佳游览季节筛选，点击卡片查看景区详情。</p>
+    </div>
+    <div class="season-chips" style="margin:0" id="homeSeasonChips"></div>
+  </div>
+  <div class="gallery" id="homeSeasonGallery"></div>
+
+  <div class="section-title">
+    <div>
+      <h3>山河图鉴 · 精选推荐</h3>
+      <p>从图谱收录的景区中按评分精选，点击任意一张可查看详情并一键规划行程。</p>
+    </div>
+    <button class="btn ghost sm" id="homeMore">进入景点画廊 →</button>
+  </div>
+  <div class="gallery" id="homeGallery"></div>
+</section>
+
+<!-- ============ 知识图谱 ============ -->
+<section class="view hidden" id="view-graph">
+  <div class="toolbar">
+    <input id="graphSearch" placeholder="输入景区名或省份，如：故宫博物院 / 浙江">
+    <button class="btn" id="graphSearchBtn">搜索</button>
+    <button class="btn ghost" id="graphReset">重置</button>
+    <div class="spacer"></div>
+    <button class="btn ghost" id="toGallery">景点画廊</button>
+  </div>
+  <div class="stat-chips" id="graphStatChips"></div>
+  <div class="graph-wrap">
+    <div class="graph-legend" id="graphLegend"></div>
+    <div id="graphChart"></div>
+  </div>
+  <div class="legend">
+    <span>💡 拖拽平移 · 滚轮缩放 · 点击圆形景点节点查看详情 · <i style="background:#7fb3a6"></i>季节关系 · <i style="background:#dfb877"></i>主题关系</span>
+  </div>
+</section>
+
+<!-- ============ 画廊 ============ -->
+<section class="view hidden" id="view-gallery">
+  <div class="cat-tabs" id="catTabs"></div>
+  <div class="toolbar">
+    <input id="gallerySearch" placeholder="搜索景区名 / 省份…">
+    <select id="gallerySeason">
+      <option value="全部">全部季节</option>
+      <option>春</option><option>夏</option><option>秋</option><option>冬</option>
+    </select>
+    <select id="gallerySort">
+      <option value="rating">评分从高到低</option>
+      <option value="ticketAsc">票价从低到高</option>
+      <option value="ticketDesc">票价从高到低</option>
+    </select>
+    <button class="btn ghost sm" id="freeOnly">只看免费</button>
+    <div class="spacer"></div>
+    <span class="result-count" id="galleryCount"></span>
+  </div>
+  <div class="gallery" id="galleryGrid"></div>
+</section>
+
+<!-- ============ 行程规划 ============ -->
+<section class="view hidden" id="view-plan">
+  <div class="section-title">
+    <div>
+      <h3>选好条件，生成专属旅行行程</h3>
+      <p>设定目的地、天数、人数与主题，系统检索图谱、编排顺序、在地图上标注点位。</p>
+    </div>
+  </div>
+  <div class="form-grid">
+    <div class="field"><label>目的地（省 / 市 / 景区名）</label><input id="fDest" placeholder="如：云南 / 杭州 / 黄山"></div>
+    <div class="field"><label>行程天数</label>
+      <select id="fDays"><option>1 天</option><option selected>2 天</option><option>3 天</option><option>4 天</option><option>5 天</option></select>
+    </div>
+    <div class="field"><label>出行人数</label>
+      <select id="fPeople"><option>1 人</option><option selected>2 人</option><option>3 人</option><option>4 人及以上</option></select>
+    </div>
+    <div class="field"><label>旅行节奏</label>
+      <select id="fPace"><option value="2">宽松 · 每天最多 2 个景区</option><option value="3" selected>适中 · 每天最多 3 个景区</option><option value="4">紧凑 · 每天 4 个以上</option></select>
+    </div>
+    <div class="field"><label>交通方式</label>
+      <select id="fTraffic"><option>高铁 / 长途客车</option><option>公交</option><option>自驾</option><option>步行</option></select>
+    </div>
+    <div class="field full"><label>人均预算：<span id="budgetLabel">6500 元</span></label>
+      <div class="slider-row"><input type="range" id="fBudget" min="300" max="10000" step="100" value="6500"></div>
+    </div>
+    <div class="field" style="align-self:flex-end;text-align:right">
+      <button class="btn" id="genPlan">生成行程</button>
+    </div>
+    <div class="field" style="grid-column:1/-1"><label>兴趣主题（可多选，默认不限）</label>
+      <div class="interest-box" id="interestBox"></div>
+    </div>
+  </div>
+
+  <div class="plan-result">
+    <div class="timeline" id="timeline"><div class="notice">填写上方条件后点击「生成行程」，逐日安排将展示在这里。</div></div>
+    <div class="map-box">
+      <h4>行程地图 · 路线总览</h4>
+      <div class="map-stats" id="mapStats">演示路线示意；接入地图 API 后返回真实里程与耗时。</div>
+      <div class="map-tabs" id="mapTabs"></div>
+      <div id="amap" class="amap-box"></div>
+      <svg id="mapSvg" viewBox="0 0 600 430"></svg>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 旅行助手 ============ -->
+<section class="view hidden" id="view-assistant">
+  <div class="assistant">
+    <div class="chat-panel">
+      <div class="chat-head">
+        <b>途灵 · 知识图谱驱动</b>
+        <p>全国旅行助手 · 可咨询景点、美食、行程与预算</p>
+      </div>
+      <div class="chat-body" id="chatBody">
+        <div class="msg bot">你好，我是途灵。可以问我「全国有哪些值得去的古镇？」「有哪些免费的红色景区？」，我会基于图谱知识库为你检索。</div>
+      </div>
+      <div class="chat-input">
+        <div class="row">
+          <input id="chatInput" placeholder="请输入问题，例如：周末去云南两天，想看古镇，预算 500">
+          <button class="btn" id="chatSend">发送</button>
+        </div>
+        <div class="quick" id="quickRow">
+          <span>两天行程</span><span>预算 300</span><span>只看免费</span><span>附近美食</span><span>古镇推荐</span>
+        </div>
+      </div>
+    </div>
+    <div class="result-panel">
+      <h4>本轮结果 <span id="resCount"></span></h4>
+      <div id="resultList"><div class="notice">回答后，匹配的景区清单将展示在这里。</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 景区详情弹窗 ============ -->
+<div class="modal-mask" id="modalMask">
+  <div class="modal" id="modalBox"></div>
+</div>
+
+<div id="toast"></div>
+
+<footer>数据说明：景区名称、所属省份为公开真实名录；票价、评分为演示参考值，实际以景区公示为准。本页为课程演示，地图由高德地图提供，大模型接口预留接入位。部分景区照片来自维基共享资源（Wikimedia Commons，自由许可），其余由 AI 生成，仅作演示用途。</footer>
+
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

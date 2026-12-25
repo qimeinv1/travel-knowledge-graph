@@ -1,0 +1,9 @@
+services:
+  web:
+    build: .
+    container_name: travel-knowledge-graph
+    ports:
+      - "18084:80"
+    environment:
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+    restart: unless-stopped
